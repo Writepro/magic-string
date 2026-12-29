@@ -1,3 +1,18 @@
+## [1.5.4](https://github.com/made-in-common/magic-string/compare/v1.5.3...v1.5.4) (2026-12-29)
+
+### Bug Fixes
+
+* **bundle:** isolate indent and trim for repeated sources ([#434](https://github.com/made-in-common/magic-string/issues/434)) ([9d62e09](https://github.com/made-in-common/magic-string/commit/9d62e096158de46b5781ee323cf394a0440eb8b8))
+* **bundle:** leave same-line separators unmapped in source maps ([#430](https://github.com/made-in-common/magic-string/issues/430)) ([fe360da](https://github.com/made-in-common/magic-string/commit/fe360daea476bcf396bde7641b77e11e2b6f6aed))
+* convert the replacement to a string in replace and replaceAll ([#425](https://github.com/made-in-common/magic-string/issues/425)) ([a6afec4](https://github.com/made-in-common/magic-string/commit/a6afec4102591799c8f4c5b7a93fc70ad8cb328f))
+* handle Windows drive letters in sourcemap source paths ([#426](https://github.com/made-in-common/magic-string/issues/426)) ([55147a1](https://github.com/made-in-common/magic-string/commit/55147a1312c8afe4a7a56b64fcebb67b1cb33b86))
+* preserve file URLs in source maps for nested outputs ([#432](https://github.com/made-in-common/magic-string/issues/432)) ([8413edc](https://github.com/made-in-common/magic-string/commit/8413edc5a8bc8e3ec55a1eaf67b9162f88f3578c))
+* return empty string from slice when end precedes start in same edited chunk after move ([#429](https://github.com/made-in-common/magic-string/issues/429)) ([1bdba8a](https://github.com/made-in-common/magic-string/commit/1bdba8af2fb3fc9b30f437f796b8580c4ac738b9))
+
+### Performance Improvements
+
+* trim the end of a string in linear time ([#433](https://github.com/made-in-common/magic-string/issues/433)) ([635071c](https://github.com/made-in-common/magic-string/commit/635071c70149d935724d032c118e6e52c7c85113))
+
 ## [1.5.3](https://github.com/made-in-common/magic-string/compare/v1.5.2...v1.5.3) (2026-12-23)
 
 ### Bug Fixes
