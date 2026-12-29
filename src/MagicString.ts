@@ -1213,7 +1213,8 @@ export class MagicString {
 
     if (chunk && chunk.edited && chunk.start !== start) {
       // after `move()`, an end that comes first still yields `''` rather than throwing
-      if (this.hasMovedChunks && end <= this.original.length) {
+      if (this.hasMovedChunks && end <= this.original.length && (end < start || end > chunk.end)) {
+        chunk = chunk.next
         while (chunk) {
           if ((chunk.start < end && chunk.end >= end) || (end === 0 && chunk.start === 0))
             break
