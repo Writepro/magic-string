@@ -1732,9 +1732,11 @@ export class MagicString {
           ? blocking.start
           : blocking.end
         // A move that splits the match leaves the text before the split in place,
-        // so a shorter match can still start there
+        // so a shorter match can still start there - unless the retry would
+        // start inside an edited or removed blocker
         if (
           blocking.end < match.index + matched.length
+          && (blocking.start > match.index || (!blocking.edited && blocking.contentLength !== 0))
           && blocking.next !== this.chunkIndex!.getByStart(blocking.end)
         ) {
           resume = match.index + 1

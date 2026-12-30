@@ -605,4 +605,28 @@ describe('replace after move', () => {
 
     assert.equal(s.replace(/abcdef|b/g, 'X').toString(), 'efaXZZ')
   })
+
+  it('does not rescan inside removed or edited text split by a move', () => {
+    const n = 1000
+    const original = `${'a'.repeat(n)}b`
+    const exec = vi.spyOn(RegExp.prototype, 'exec')
+    try {
+      assert.strictEqual(
+        new MagicString(original).remove(0, n).move(n, n + 1, 0).replace(/a+b/g, 'X').toString(),
+        'b',
+      )
+      assert.strictEqual(
+        new MagicString(original).overwrite(0, n, 'Z').move(n, n + 1, 0).replace(/a+b/g, 'X').toString(),
+        'bZ',
+      )
+      assert.strictEqual(
+        new MagicString(`x${original}`).overwrite(0, n + 1, 'Z').move(n + 1, n + 2, 0).replace(/a+b|b/g, 'X').toString(),
+        'XZ',
+      )
+      assert.ok(exec.mock.calls.length < 10, `expected a handful of exec calls, got ${exec.mock.calls.length}`)
+    }
+    finally {
+      exec.mockRestore()
+    }
+  })
 })
