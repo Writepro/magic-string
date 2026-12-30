@@ -580,3 +580,23 @@ describe('magicString', () => {
     })
   })
 })
+
+describe('replace after move', () => {
+  it('skips a match that a move has split apart', () => {
+    for (const search of ['abcd', /abcd/g]) {
+      const s = new MagicString('abcd').move(2, 4, 0)
+      s.replace(search, 'X')
+      assert.equal(s.toString(), 'cdab')
+    }
+  })
+
+  it('still finds later matches that a move left intact', () => {
+    const regex = new MagicString('abcd').move(2, 4, 0)
+    regex.replace(/abc|b/g, 'X')
+    assert.equal(regex.toString(), 'cdaX')
+
+    const string = new MagicString('aaab').move(2, 3, 0)
+    string.replaceAll('ab', 'X')
+    assert.equal(string.toString(), 'aaab')
+  })
+})

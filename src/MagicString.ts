@@ -199,6 +199,10 @@ function nextStringSearchIndex(index: number, stringLength: number, blocking: Ch
     if (minCover <= blocking.start)
       return Math.max(index + 1, minCover)
   }
+  // blocked only by a move: a later match can still start inside this chunk
+  else if (!blocking.edited && blocking.contentLength !== 0) {
+    return index + 1
+  }
   return blocking.end
 }
 
@@ -1591,7 +1595,7 @@ export class MagicString {
    * @internal
    */
   _findBlockingChunk(start: number, end: number): Chunk | null {
-    if (!this._hasEdited)
+    if (!this._hasEdited && !this.hasMovedChunks)
       return null
     const chunkIndex = this.chunkIndex!
     // An overwrite spanning several chunks stores its replacement on the first
@@ -1648,7 +1652,12 @@ export class MagicString {
       ) {
         return chunk
       }
-      chunk = chunkIndex.getByStart(chunk.end)
+      const following = chunkIndex.getByStart(chunk.end)
+      // content moved in or out between these chunks: the range is no longer
+      // contiguous in the output, so overwriting it would throw
+      if (chunk.end < end && chunk.next !== following)
+        return chunk
+      chunk = following
     }
     // A match can also end inside a multi-chunk overwrite - strictly inside an
     // emptied tail chunk or on the boundary before one (including an empty
@@ -1726,6 +1735,10 @@ export class MagicString {
         let resume = blocking.start > match.index && blocking.contentLength !== 0
           ? blocking.start
           : blocking.end
+        // A chunk blocking only because of a move is intact, and a shorter match
+        // can still start inside it
+        if (!blocking.edited && blocking.contentLength !== 0)
+          resume = match.index + 1
         // A sticky regexp only matches where the previous match ended
         if (searchValue.sticky)
           resume = match.index + Math.max(matched.length, 1)
