@@ -199,10 +199,6 @@ function nextStringSearchIndex(index: number, stringLength: number, blocking: Ch
     if (minCover <= blocking.start)
       return Math.max(index + 1, minCover)
   }
-  // blocked only by a move: a later match can still start inside this chunk
-  else if (!blocking.edited && blocking.contentLength !== 0) {
-    return index + 1
-  }
   return blocking.end
 }
 
@@ -1735,10 +1731,14 @@ export class MagicString {
         let resume = blocking.start > match.index && blocking.contentLength !== 0
           ? blocking.start
           : blocking.end
-        // A chunk blocking only because of a move is intact, and a shorter match
-        // can still start inside it
-        if (!blocking.edited && blocking.contentLength !== 0)
+        // A move that splits the match leaves the text before the split in place,
+        // so a shorter match can still start there
+        if (
+          blocking.end < match.index + matched.length
+          && blocking.next !== this.chunkIndex!.getByStart(blocking.end)
+        ) {
           resume = match.index + 1
+        }
         // A sticky regexp only matches where the previous match ended
         if (searchValue.sticky)
           resume = match.index + Math.max(matched.length, 1)

@@ -599,4 +599,10 @@ describe('replace after move', () => {
     string.replaceAll('ab', 'X')
     assert.equal(string.toString(), 'aaab')
   })
+
+  it('still finds a shorter match when a move splits one that covers an edit', () => {
+    const s = new MagicString('abcdef').overwrite(2, 4, 'ZZ').move(4, 6, 0)
+
+    assert.equal(s.replace(/abcdef|b/g, 'X').toString(), 'efaXZZ')
+  })
 })
