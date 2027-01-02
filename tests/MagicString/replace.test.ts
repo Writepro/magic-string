@@ -606,6 +606,24 @@ describe('replace after move', () => {
     assert.equal(s.replace(/abcdef|b/g, 'X').toString(), 'efaXZZ')
   })
 
+  it('finds the shorter match through a custom Symbol.matchAll', () => {
+    const regex = /abc|b/g
+    regex[Symbol.matchAll] = text => RegExp.prototype[Symbol.matchAll].call(regex, text)
+
+    for (const method of ['replace', 'replaceAll'] as const) {
+      const s = new MagicString('abcd').move(2, 4, 0)
+      assert.equal(s[method](regex, 'X').toString(), 'cdaX')
+      assert.equal(regex.lastIndex, 0)
+    }
+  })
+
+  it('stops when a custom Symbol.matchAll ignores lastIndex', () => {
+    const regex = /abc|b/g
+    regex[Symbol.matchAll] = text => RegExp.prototype[Symbol.matchAll].call(/abc|b/g, text)
+
+    assert.equal(new MagicString('abcd').move(2, 4, 0).replace(regex, 'X').toString(), 'cdab')
+  })
+
   it('does not rescan inside removed or edited text split by a move', () => {
     const n = 1000
     const original = `${'a'.repeat(n)}b`

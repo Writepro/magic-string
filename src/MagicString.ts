@@ -1790,9 +1790,23 @@ export class MagicString {
         }
       }
       else {
-        for (const match of original.matchAll(searchValue)) {
-          replaceMatch(match)
+        // A custom `Symbol.matchAll` cannot be repositioned mid-iteration, so a
+        // blocked match asks it again, starting from the index to retry at
+        let from = 0
+        while (from !== -1) {
+          searchValue.lastIndex = from
+          let retry = -1
+          for (const match of original.matchAll(searchValue)) {
+            // a custom hook may ignore `lastIndex` and repeat earlier matches
+            if (match.index! < from)
+              continue
+            retry = replaceMatch(match)
+            if (retry !== -1)
+              break
+          }
+          from = retry
         }
+        searchValue.lastIndex = 0
       }
     }
     else {
